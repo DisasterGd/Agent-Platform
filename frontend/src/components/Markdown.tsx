@@ -39,10 +39,63 @@ function guardUnbalancedDollars(content: string): string {
   return content.split(/(```[\s\S]*?(?:```|$))/g).map((part, i) => (i % 2 === 1 ? part : guardParagraphs(part))).join("");
 }
 
-/** 代码块：带语言标签 + 复制按钮，流式输出时用 useDeferredValue 让高亮“追赶”而非阻塞。 */
+/** v0.9.2 反“整段包围栏”：模型偶尔把本该直接渲染的 Markdown 回答整体包进一层 ```（或 ````）
+ *  围栏（信息串为空或 text），用户看到的就是一大块未渲染的源码。当整条消息恰为单个外围栏、
+ *  且围栏内容本身像 Markdown 文档（内含围栏代码块 / 标题 / 表格）时，剥掉外层围栏按正常 Markdown 渲染。
+ *  仅在整条消息匹配时生效：带前置说明的正文、真正的纯代码回答（无语言围栏且不含嵌套围栏）不会被误伤。 */
+function unwrapRedundantFence(content: string): string {
+  const m = /^(`{3,})[ \t]*(?:text)?[ \t]*\r?\n([\s\S]*?)(?:\r?\n\1`*[ \t]*)?$/.exec(content.trim());
+  if (!m) return content;
+  const inner = m[2];
+  const looksLikeMarkdown =
+    /(^|\n)[ \t]*```/.test(inner) ||
+    /(^|\n)#{1,6}[ \t]\S/.test(inner) ||
+    /(^|\n)[ \t]*\|.*\|/.test(inner);
+  return looksLikeMarkdown ? inner : content;
+}
+
+/** 代码块：带语言标签 + 复制按钮，流式输出时用 useDeferredValue 让高亮“追赶”而非阻塞。
+ *  v0.9.2 水平滚动条 sticky 常驻可视底部（.codeblock-hbar）——实测 react-syntax-highlighter 的
+ *  wrapLongLines 被 codeTagProps 默认 whiteSpace:pre 覆盖（v15.6 已知行为），长行从不折行，
+ *  真正横向滚动的是它内部的 <pre>（原生横滚条贴在块内容最底部，必须竖向滚到底才能用）。
+ *  因此：量 <pre> 的 scrollWidth、同步 <pre> 的 scrollLeft，并隐藏 <pre> 原生横滚条，
+ *  由 sticky 条统一接管——块内任意位置都能左右操控。 */
 const CodeBlock = memo(function CodeBlock({ language, code }: { language: string; code: string }) {
   const deferredCode = useDeferredValue(code);
   const [copied, setCopied] = useState(false);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const [hbarWidth, setHbarWidth] = useState(0);
+
+  useEffect(() => {
+    const body = bodyRef.current;
+    const pre = body?.querySelector("pre");
+    if (!body || !pre) return;
+    const measure = () => {
+      if (pre.scrollWidth - pre.clientWidth > 1) {
+        setHbarWidth(pre.scrollWidth);
+        const bar = barRef.current;
+        if (bar) bar.scrollLeft = pre.scrollLeft;
+      } else {
+        setHbarWidth(0);
+      }
+    };
+    measure();
+    const onPreScroll = () => {
+      const bar = barRef.current;
+      if (bar) bar.scrollLeft = pre.scrollLeft;
+    };
+    pre.addEventListener("scroll", onPreScroll);
+    const ro = new ResizeObserver(measure);
+    ro.observe(body);
+    ro.observe(pre);
+    window.addEventListener("resize", measure);
+    return () => {
+      pre.removeEventListener("scroll", onPreScroll);
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [deferredCode]);
 
   async function copy() {
     try {
@@ -61,7 +114,7 @@ const CodeBlock = memo(function CodeBlock({ language, code }: { language: string
         <button type="button" onClick={() => void copy()}>{copied ? "已复制" : "复制"}</button>
       </div>
       {/* v0.8.2 固定区域：超长代码块在框内滚动，不再把整条对话流撑到没边 */}
-      <div className="codeblock-body">
+      <div className="codeblock-body" ref={bodyRef}>
         <SyntaxHighlighter
           language={language || "text"}
           style={oneLight}
@@ -70,6 +123,18 @@ const CodeBlock = memo(function CodeBlock({ language, code }: { language: string
         >
           {deferredCode}
         </SyntaxHighlighter>
+        {hbarWidth > 0 && (
+          <div
+            className="codeblock-hbar"
+            ref={barRef}
+            onScroll={(e) => {
+              const pre = bodyRef.current?.querySelector("pre");
+              if (pre) pre.scrollLeft = e.currentTarget.scrollLeft;
+            }}
+          >
+            <div style={{ width: hbarWidth, height: 1 }} />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -160,7 +225,7 @@ export default memo(function Markdown({ content }: { content: string }) {
         rehypePlugins={[[rehypeKatex, { throwOnError: false, errorColor: "#cc0000", strict: false }]]}
         components={components}
       >
-        {guardUnbalancedDollars(normalizeLatex(content))}
+        {guardUnbalancedDollars(normalizeLatex(unwrapRedundantFence(content)))}
       </ReactMarkdown>
     </div>
   );

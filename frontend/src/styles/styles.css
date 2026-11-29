@@ -1020,6 +1020,13 @@ select.set-input{appearance:auto}
 
 /* v0.8.2 代码块固定区域：超长代码块框内滚动（head 钉住），不再撑长对话流 */
 .codeblock-body{max-height:440px;overflow-y:auto}
+/* v0.9.2 隐藏内部 <pre> 的原生横滚条（贴在块内容最底部、必须滚到底才能用），由 sticky 条接管 */
+.codeblock-body pre{scrollbar-width:none}
+.codeblock-body pre::-webkit-scrollbar{display:none}
+/* v0.9.2 常驻水平滚动条：sticky 钉在代码区可视底部，块内任意位置都能横向滚动（不必先滚到块底） */
+.codeblock-hbar{position:sticky;bottom:0;height:14px;overflow-x:auto;overflow-y:hidden;background:var(--paper-raised)}
+:root[data-theme="dark"] .codeblock-hbar{background:#F7F6F2}
+.codeblock-hbar>div{height:1px}
 
 /* v0.8.2 本地项目原生选择：错误提示条（工具栏下方） */
 .pick-error{margin:0 20px;padding:8px 12px;border-radius:4px}
