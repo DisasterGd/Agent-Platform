@@ -160,6 +160,36 @@ def content_type_for(name: str, fallback: str = "application/octet-stream") -> s
     return guess or fallback
 
 
+# v0.9.8 安全加固（docs/security-audit.md CRITICAL #1）：允许浏览器内直接预览
+# （Content-Disposition: inline）的白名单。HTML/SVG/XML 等可在同源执行脚本的类型
+# 一律强制 attachment；判据只用落盘真名（stored_name 后缀不可变，display 名可被重命名）。
+_INLINE_SAFE_EXACT: frozenset[str] = frozenset(
+    [
+        "application/pdf",
+        "text/plain",
+        "text/markdown",
+        "text/csv",
+        "text/tab-separated-values",
+    ]
+)
+
+
+def inline_safe_media_type(stored_name: str) -> str | None:
+    """返回可安全 inline 直出的 MIME；None = 必须 attachment。
+
+    放行：位图/音频/视频（image/audio/video/*，显式排除 SVG——它是同源可执行脚本），
+    加上纯文本与 PDF；html/svg/xml/json 等 web 技术类型一律不放行。
+    """
+    mime = content_type_for(stored_name)
+    if mime == "image/svg+xml":
+        return None
+    if mime.startswith(("image/", "audio/", "video/")):
+        return mime
+    if mime in _INLINE_SAFE_EXACT:
+        return mime
+    return None
+
+
 def _dotfile_family(base: str) -> str:
     """.env.local → env、.gitignore → gitignore（点开头文件按“族”判断）"""
     return base[1:].split(".", 1)[0] if base.startswith(".") else ""

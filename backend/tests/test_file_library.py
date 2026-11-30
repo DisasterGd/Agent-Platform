@@ -81,6 +81,27 @@ def test_text_detection_uses_suffix_then_sniff() -> None:
     assert not ft.is_writable_text("photo.png")
 
 
+def test_inline_safe_media_type_whitelist() -> None:
+    """v0.9.8 审计 CRITICAL #1：inline 直出白名单——可执行 web 类型一律 None（强制 attachment）。"""
+    # 放行：位图 / 音视频 / 纯文本 / PDF / Markdown / CSV
+    assert ft.inline_safe_media_type("photo.png") == "image/png"
+    assert ft.inline_safe_media_type("shot.JPG") == "image/jpeg"
+    assert ft.inline_safe_media_type("demo.mp4") == "video/mp4"
+    assert ft.inline_safe_media_type("voice.mp3") == "audio/mpeg"
+    assert ft.inline_safe_media_type("notes.txt") == "text/plain"
+    assert ft.inline_safe_media_type("report.pdf") == "application/pdf"
+    assert ft.inline_safe_media_type("doc.md") == "text/markdown"
+    assert ft.inline_safe_media_type("table.csv") == "text/csv"
+    # 拒绝：同源可执行 / 可嗅探变体 / 未知
+    assert ft.inline_safe_media_type("page.html") is None
+    assert ft.inline_safe_media_type("vector.svg") is None
+    assert ft.inline_safe_media_type("data.xml") is None
+    assert ft.inline_safe_media_type("app.js") is None
+    assert ft.inline_safe_media_type("style.css") is None
+    assert ft.inline_safe_media_type("archive.zip") is None
+    assert ft.inline_safe_media_type("mystery") is None
+
+
 # ---------- write_file ----------
 
 def test_write_file_writes_content_verbatim(storage: LocalStorage) -> None:

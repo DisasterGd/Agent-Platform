@@ -11,7 +11,10 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
-from agent_platform.infrastructure.filetypes import content_type_for
+from agent_platform.infrastructure.filetypes import (
+    content_type_for,
+    inline_safe_media_type,
+)
 from agent_platform.infrastructure.storage.local import get_storage
 from agent_platform.services.knowledge_service import KnowledgeService
 from agent_platform.services.library_service import LibraryService
@@ -57,6 +60,9 @@ def download_file(
     """下载/预览：URL 形状不变（历史链接承诺延续），但**按请求者定位磁盘文件**——
 
     v0.7 per-user 目录本身就是归属边界：A 的链接在 B 的会话里解析到 B 的目录 → 找不到 → 404。
+    v0.9.8 安全加固（审计 CRITICAL #1）：MIME 以落盘真名 `name`（stored_name，不可变）为准，
+    可被重命名的 display 名只决定下载文件名；`?inline=true` 仅对白名单类型放行
+    （位图/音视频/纯文本/PDF），HTML/SVG/XML 等同源可执行类型一律强制 attachment。
     """
     storage = get_storage()
     if category not in ("uploads", "generated"):
@@ -65,9 +71,16 @@ def download_file(
     if path is None:
         raise HTTPException(status_code=404, detail="文件不存在")
     display = LibraryService(db).display_name(category, name, user_id) or name
+    media_type = content_type_for(name)
+    disposition = "attachment"
+    if inline:
+        safe = inline_safe_media_type(name)
+        if safe is not None:
+            disposition = "inline"
+            media_type = safe
     return FileResponse(
         path,
         filename=display,
-        media_type=content_type_for(display),
-        content_disposition_type="inline" if inline else "attachment",
+        media_type=media_type,
+        content_disposition_type=disposition,
     )

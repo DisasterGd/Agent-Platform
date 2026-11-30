@@ -58,6 +58,19 @@ def test_discover_maps_http_error_with_server_message() -> None:
         asyncio.run(_discover("https://api.deepseek.com", "sk-bad", handler))
 
 
+def test_discover_error_does_not_echo_raw_body() -> None:
+    """v0.9.8 审计 HIGH #3：非 JSON 错误响应只给状态码，不回显响应体原文
+    （cloud 下 Base URL 可指向任意公网服务，回显原文等于开放探测端点）。"""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(500, text="internal stuff secret-internal-detail")
+
+    with pytest.raises(DiscoveryError) as excinfo:
+        asyncio.run(_discover("https://api.deepseek.com", "sk-bad", handler))
+    assert "secret-internal-detail" not in str(excinfo.value)
+    assert "HTTP 500" in str(excinfo.value)
+
+
 def test_discover_requires_openai_standard_shape() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"result": []})  # 缺 data 列表

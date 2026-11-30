@@ -28,4 +28,7 @@ COPY --from=web /web/dist /frontend/dist
 
 EXPOSE 8000
 # 启动前先跑迁移（容器生命周期内只执行一次，之后 uvicorn 拉起 worker）
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn apps.api.main:app --host 0.0.0.0 --port 8000 --workers 2 --app-dir ."]
+# v0.9.8 审计 MEDIUM #5：启用 --proxy-headers 让 uvicorn 信任来自 caddy 的
+# X-Forwarded-For——否则限流与验证码频控按容器内网 IP 计数，全平台共享同一桶
+# （每天 20 个验证码 = 登录被单点打挂）。app 端口仅在 compose 内网可达，'*' 可信。
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn apps.api.main:app --host 0.0.0.0 --port 8000 --workers 2 --proxy-headers --forwarded-allow-ips='*' --app-dir ."]

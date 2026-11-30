@@ -1,6 +1,17 @@
 # Caddy 反代（v0.8.1）：SSE 长连接必须 flush_interval -1（关闭缓冲、立即下发），
 # 否则注释帧/事件帧会被攒包，登录页直接卡死在"正在检查登录状态"。
+# v0.9.8 安全加固（审计 MEDIUM #4）：统一注入安全响应头。CSP 首轮宽松——
+# 脚本仅限同源（Vite 产物无内联脚本）；样式放行内联（KaTeX/Mermaid 注入 style）；
+# 字体白名单 Google Fonts（index.html 外链，后续可自托管后收紧）；
+# 图片放行 https 外链（模型回复里的 <img>）；frame-ancestors none 防点击劫持。
 {$SITE_ADDRESS}
+header {
+	X-Content-Type-Options nosniff
+	X-Frame-Options DENY
+	Referrer-Policy strict-origin-when-cross-origin
+	Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+	-Server
+}
 reverse_proxy app:8000 {
 	flush_interval -1
 }

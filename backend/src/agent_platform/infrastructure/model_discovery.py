@@ -28,18 +28,21 @@ def normalize_base_url(base_url: str) -> str:
 
 
 def _error_brief(resp: httpx.Response) -> str:
-    """HTTP 错误尽量带上服务端信息，但截断以免刷屏。"""
-    detail = ""
+    """HTTP 错误只取结构化的 error.message（真实供应商都有），绝不回显响应体原文——
+
+    cloud 下 Base URL 可指向任意公网服务，回显原文等于帮用户探测该服务的内容
+    （审计 HIGH #3）。非 JSON 或无结构化 message 时只给状态码。
+    """
     try:
         payload = resp.json()
         err = payload.get("error") if isinstance(payload, dict) else None
         if isinstance(err, dict):
             detail = str(err.get("message") or "")
+            if detail:
+                return detail[:200]
     except ValueError:
         pass
-    if not detail:
-        detail = resp.text
-    return detail[:200] or f"HTTP {resp.status_code}"
+    return f"HTTP {resp.status_code}"
 
 
 async def discover_models(base_url: str, api_key: str, *, client: httpx.AsyncClient | None = None) -> list[str]:

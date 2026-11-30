@@ -7,13 +7,20 @@ local 模式仍读写共享的 settings.json（行为同 v0.6）；cloud 模式�
 """
 from __future__ import annotations
 
+import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from agent_platform.config import settings
 from agent_platform.infrastructure.model_discovery import (
     DiscoveryError,
     discover_models,
+)
+from agent_platform.infrastructure.netguard import (
+    NetworkPolicyError,
+    assert_public_http_url,
 )
 from agent_platform.services.settings_service import PRESETS, user_settings_service
 from apps.api.dependencies import get_current_user_id, get_db
@@ -93,6 +100,17 @@ async def post_discover_models(
             cfg = service.load()  # 兼容不带 provider 的旧调用：回退激活档案
             base_url = base_url or str(cfg.get("base_url") or "")
             api_key = api_key or str(cfg.get("api_key") or "")
+    # v0.9.8 审计 HIGH #3：cloud 多用户模式下该请求从服务器发出，任意 base_url
+    # 等于开放一个「探测任意地址并回显」的端点——限制为 HTTPS 公网地址。
+    # local 模式保持宽松（单机直连 localhost 的 ollama / LM Studio 是合法需求）。
+    if settings.auth_mode == "cloud":
+        try:
+            await asyncio.to_thread(assert_public_http_url, base_url)
+        except NetworkPolicyError as exc:
+            raise HTTPException(
+                status_code=400,
+                detail=f"云端模式下仅允许 HTTPS 公网地址（服务端不得访问内网）：{exc}",
+            ) from exc
     try:
         models = await discover_models(base_url, api_key)
     except DiscoveryError as exc:

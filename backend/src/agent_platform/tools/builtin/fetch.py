@@ -5,10 +5,16 @@
 """
 from __future__ import annotations
 
+import asyncio
 import json
+from urllib.parse import urljoin
 
 import httpx
 
+from agent_platform.infrastructure.netguard import (
+    NetworkPolicyError,
+    assert_public_http_url,
+)
 from agent_platform.tools.registry import ToolResult
 
 FETCH_URL_DESCRIPTION = (
@@ -89,9 +95,35 @@ def _extract_text_stdlib(html: str) -> tuple[str, str]:
 
 
 async def fetch_url(url: str) -> ToolResult:
+    # v0.9.8 审计 HIGH #2：逐跳出网校验（follow_redirects=False，每个重定向目标重过公网检查）。
+    # 模型上下文可被搜索结果注入，云端部署时环回/私网/云元数据端点（169.254.169.254）
+    # 不可成为抓取目标；DNS 解析阻塞，放 to_thread 免得卡事件循环。
     try:
-        async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
-            resp = await client.get(url, headers=_HEADERS)
+        async with httpx.AsyncClient(timeout=15, follow_redirects=False) as client:
+            current = url
+            resp: httpx.Response | None = None
+            for _hop in range(5):
+                await asyncio.to_thread(assert_public_http_url, current)
+                resp = await client.get(current, headers=_HEADERS)
+                if not resp.is_redirect:
+                    break
+                location = resp.headers.get("location", "")
+                if not location:
+                    return ToolResult(
+                        content=json.dumps(
+                            {"url": url, "error": f"目标返回了无 Location 的重定向（HTTP {resp.status_code}）"},
+                            ensure_ascii=False,
+                        )
+                    )
+                current = urljoin(current, location)
+            else:
+                return ToolResult(
+                    content=json.dumps(
+                        {"url": url, "error": "重定向次数过多（>5），已停止抓取"},
+                        ensure_ascii=False,
+                    )
+                )
+            assert resp is not None  # 循环至少执行一次
             resp.raise_for_status()
             final_url = str(resp.url)
             content_type = resp.headers.get("content-type", "")
@@ -103,6 +135,13 @@ async def fetch_url(url: str) -> ToolResult:
                     )
                 )
             html = resp.text
+    except NetworkPolicyError as exc:
+        return ToolResult(
+            content=json.dumps(
+                {"url": url, "error": f"已拒绝抓取：{exc}。只允许抓取公网 http/https 地址。"},
+                ensure_ascii=False,
+            )
+        )
     except Exception as exc:  # noqa: BLE001 — 抓取失败作为结果返回，不中断主流程
         return ToolResult(
             content=json.dumps({"url": url, "error": f"抓取失败：{exc}"}, ensure_ascii=False)

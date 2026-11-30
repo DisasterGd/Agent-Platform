@@ -56,7 +56,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title=settings.app_name, version="0.9.7", lifespan=lifespan)
+app = FastAPI(title=settings.app_name, version="0.9.8", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -119,6 +119,21 @@ async def api_rate_limit(request, call_next):
 
             return JSONResponse({"detail": "请求太频繁，请稍后再试"}, status_code=429)
     return await call_next(request)
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    """v0.9.8 审计 MEDIUM #4：所有模式（含本地直连 8000）的基础安全响应头。
+
+    nosniff 让浏览器严格按声明类型处理响应（配合下载路由的 inline 白名单，
+    堵死 MIME 嗅探变体）；DENY 防点击劫持；Referrer-Policy 防外链泄露路径。
+    cloud 完整 CSP 由 Caddyfile 注入。
+    """
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
+
 
 app.include_router(health.router, prefix=settings.api_v1_prefix)
 app.include_router(settings_route.router, prefix=settings.api_v1_prefix)
