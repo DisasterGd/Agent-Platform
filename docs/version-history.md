@@ -1,13 +1,13 @@
 # 版本更迭史
 
 逐版本记录实际落地的功能与修复。版本只是开发里程碑，不意味着必须严格按编号发布；里程碑总表见
-[README「版本规划」](../README.md#版本规划)。当前版本 **v0.9.4**，新版本追加在文末。
+[README「版本规划」](../README.md#版本规划)。当前版本 **v0.9.5**，新版本追加在文末。
 
 - [v0.1 – v0.5](#v01基础聊天流式输出)：基础聊天 → 工具调用 → 任务规划执行 → 三级记忆 → 类型词典与资料库
 - [v0.6.x](#v06进阶模型配置角色化与多厂商组合)：角色化多厂商组合、知识库切块与 hybrid 检索、生图实测
 - [v0.7.x](#v070账号体系双模式--邮箱验证码登录--数据隔离--管理员)：账号双模式、本地项目伪编辑器三步
 - [v0.8.x](#v080配置界面化设置--平台页签部署者不再手编-env)：配置界面化、部署加固、Docker 三件套
-- [v0.9.x](#v090桌面双击启动器--便携-exe)：桌面启动器、便携 exe、渲染体验修复与文档重构、Proteus 定名与图标
+- [v0.9.x](#v090桌面双击启动器--便携-exe)：桌面启动器、便携 exe、渲染体验修复与文档重构、Proteus 定名与图标、首启图形配置向导
 - [附录](#附录安装后验收清单)：安装后的 12 条验收清单
 
 ## v0.1（基础聊天、流式输出）
@@ -277,6 +277,12 @@
 - **图标管线 `scripts/build_icons.py`**：以 `assets/brand/proteus.svg`（用户设计原件，含 C2PA 溯源元数据，原样保留）中的 320×320 底托为唯一源，resvg 光栅化 + Pillow 组帧。产出 web 三件——`frontend/public/favicon.svg`（裁切平移到 320×320、去元数据）+ `favicon-32.png` 兜底 + `apple-touch-icon.png`（180px）——与 Windows 全档 `assets/brand/proteus.ico`（16–256 共 7 帧；16/24 档用去波浪轨道、放大卫星节点的精简版保可读性）；`--variant default|circle|light` 一键换桌面容器，依赖进 dev extras（resvg-py、pillow）
 - **桌面变体选型 `circle`（圆形底托）**：GitHub ↔ GitHub Desktop 式家族关系——图形不变、容器换装，任务栏里区分网页与桌面入口；web 标签页保持原设计圆角方
 - **接线**：`index.html` 弃内嵌占位 SVG 改用 favicon.svg + PNG 兜底 + apple-touch-icon；`Proteus.spec` 注入 `icon=`（便携 exe 自带图标）；`make_shortcut.bat` 桌面快捷方式 IconLocation 指向 `proteus.ico`
+
+## v0.9.5（首启图形配置向导）
+
+- **`backend/setup_wizard.py` + `run.py --setup`**：.env 缺失时不再"复制模板 + 记事本手改"，弹出三步 tkinter 向导——① 数据库：自动探测 MySQL（在运行 → 只填一次 root 密码，自动建库并创建专用账号 `proteus_user`，随机密码由程序生成写入 .env，用户无需记忆；装了没启动 → 一键启动服务（弹 UAC）+ 轮询复检；没装 → `winget install Oracle.MySQL` 一行命令 + 复制按钮 + 官网链接 +「装好了重新检测」；高级方式可直接粘完整连接串）→ ② 模型 Key（可跳过，演示模式兜底，DeepSeek 申请链接直达）→ ③ 完成并启动
+- **安全边界**：root 密码只在内存中用于建库，绝不落盘、不写日志；专用账号同时创建 `@'localhost'` 与 `@'127.0.0.1'` 两条目（规避 skip_name_resolve 场景的账号匹配歧义）；写出 .env 后沿用 icacls 收紧权限；已有可用配置时 `ensure_env_file` 直接早退不弹窗
+- **接线**：`start.bat` 删除手工复制 .env 分支（向导接管）；PyInstaller hiddenimports 显式声明 setup_wizard、datas 附带 proteus.ico 作窗口图标；迁移失败提示追加 `--setup` 指引；`tests/test_setup_wizard.py` 覆盖纯函数（URL 构建/掩码/模板替换/预填解析）+ 四屏构建烟测
 
 ## 附录：安装后验收清单
 
