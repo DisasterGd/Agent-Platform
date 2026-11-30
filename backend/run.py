@@ -3,7 +3,7 @@
 三种用法，同一份代码：
 - 开发：PyCharm 直接运行本文件；或双击仓库根目录 start.bat。
 - 发布：PyInstaller 把本文件 + frontend/dist + migrations 打成单文件 Proteus.exe，
-  双击即启动（首次运行自动补 .env，每次自动跑数据库迁移，自动开浏览器）。
+  双击即启动（首次运行弹出图形配置向导，每次自动跑数据库迁移，自动开浏览器）。
 - 目标端口已被监听时只打开浏览器、不重复启动。
 """
 from __future__ import annotations
@@ -84,22 +84,30 @@ def _restrict_env_permissions(env: Path) -> None:
         print(f"（提示）收紧 .env 权限失败，已忽略：{exc}")
 
 
-def _ensure_env() -> None:
+def _ensure_env(force_setup: bool = False) -> None:
+    """首次运行（或 --setup）时打开图形配置向导；无 tkinter 的极端环境退回记事本老流程。"""
     env = _runtime_dir() / ".env"
-    if env.exists():
+    if env.exists() and not force_setup:
         return
-    template = _repo_root() / ".env.example"
-    if not template.exists():
-        _fail("缺少 .env（连内置模板都没有）。请参照仓库 .env.example 手动创建。")
-    env.write_text(template.read_text(encoding="utf-8"), encoding="utf-8")
-    _restrict_env_permissions(env)
-    print(f"首次运行：已在 {env} 生成配置模板。")
-    print("请编辑它（数据库口令 DATABASE_URL、可选的 LLM_API_KEY），然后重新启动。")
     try:
-        subprocess.Popen(["notepad.exe", str(env)])
-    except OSError:
-        pass
-    _fail("", code=0)
+        import setup_wizard  # 与本文件同目录；PyInstaller 静态分析可见
+    except ImportError:
+        template = _repo_root() / ".env.example"
+        if not template.exists():
+            _fail("缺少 .env（连内置模板都没有）。请参照仓库 .env.example 手动创建。")
+        env.write_text(template.read_text(encoding="utf-8"), encoding="utf-8")
+        _restrict_env_permissions(env)
+        print(f"首次运行：已在 {env} 生成配置模板，请用记事本编辑后重新启动。")
+        try:
+            subprocess.Popen(["notepad.exe", str(env)])
+        except OSError:
+            pass
+        _fail("", code=0)
+
+    result = setup_wizard.ensure_env_file(env, _repo_root(), force=force_setup)
+    if result is None:
+        _fail("未完成首次配置，已退出。下次双击会再次打开配置向导；开发者可参照 README 手动配置。", code=0)
+    print("配置就绪。")
 
 
 def _run_migrations() -> None:
@@ -118,7 +126,8 @@ def _run_migrations() -> None:
     except Exception as exc:  # noqa: BLE001 — 迁移失败种类不定，统一拦截后友好提示
         _fail(
             f"数据库迁移失败：{exc}\n"
-            "请确认：1) MySQL 已启动；2) 数据库 agent_platform 已创建；3) .env 的 DATABASE_URL 口令正确。"
+            "请确认：1) MySQL 已启动；2) 数据库 agent_platform 已创建；3) .env 的 DATABASE_URL 口令正确。\n"
+            "双击场景可用 --setup 重开配置向导（例：Proteus.exe --setup 或 python run.py --setup）。"
         )
 
 
@@ -141,10 +150,11 @@ def main() -> None:
     parser.add_argument("--host", default=HOST)
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--no-browser", action="store_true", help="启动后不自动打开浏览器")
+    parser.add_argument("--setup", action="store_true", help="重新打开首次配置向导（现有配置会作为预填）")
     parser.add_argument("--reload", action="store_true", help="开发模式：代码改动自动重启（默认关闭）")
     args = parser.parse_args()
 
-    _ensure_env()
+    _ensure_env(args.setup)
     _run_migrations()
 
     # .env 与迁移就绪后再导入应用（apps 包只在 backend 目录下可导入；打包后由 PyInstaller 提供）

@@ -23,17 +23,6 @@ if not exist "%PY%" (
     exit /b 1
 )
 
-if not exist "%ROOT%.env" (
-    echo [WARN] .env not found. Copying .env.example to .env ...
-    copy /y "%ROOT%.env.example" "%ROOT%.env" >nul
-    echo.
-    echo Please edit .env ^(DATABASE_URL password, optional LLM_API_KEY^),
-    echo then double-click start.bat again.
-    echo.
-    pause
-    exit /b 1
-)
-
 if not exist "%ROOT%frontend\dist\index.html" (
     echo [WARN] Frontend not built: frontend\dist
     echo Build once:  cd frontend  ^&^&  npm install  ^&^&  npm run build

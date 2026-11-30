@@ -14,13 +14,16 @@ datas = [
     (os.path.join(ROOT, "backend", "migrations"), "backend/migrations"),
     (os.path.join(ROOT, "backend", "alembic.ini"), "backend"),
     (os.path.join(ROOT, ".env.example"), "."),
+    (os.path.join(ROOT, "assets", "brand", "proteus.ico"), "assets/brand"),  # v0.9.4 图标（向导窗口/exe 共用）
 ]
 
-# SQLAlchemy 的 MySQL 方言是运行时按 URL 动态加载的，静态分析抓不到，显式补上
+# SQLAlchemy 的 MySQL 方言是运行时按 URL 动态加载的，静态分析抓不到，显式补上；
+# setup_wizard（v0.9.5 首启向导）由 run.py 函数内延迟导入，显式声明确保打进包
 hiddenimports = [
     "pymysql",
     "sqlalchemy.dialects.mysql",
     "sqlalchemy.dialects.mysql.pymysql",
+    "setup_wizard",
 ]
 
 a = Analysis(
