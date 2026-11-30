@@ -79,7 +79,9 @@
 - ✅ #3 discover-models cloud HTTPS-only + `_error_brief` 脱敏
 - ✅ #4 Caddy 安全头块（nosniff + frame-ancestors 'none' + Referrer-Policy + 首轮宽松 CSP）
 - ✅ #5 `--proxy-headers`（一行 Dockerfile 改动，救活全部限流）
-- 验收测试：`tests/test_netguard.py`（8 例）+ filetypes 白名单断言 + `_error_brief` 回归，全量 189 passed；**部署态验收**（CSP 对 mermaid/KaTeX 的实际影响、XFF 频控）留待 compose 演练时按下方方法执行
+- 验收测试：`tests/test_netguard.py`（8 例）+ filetypes 白名单断言 + `_error_brief` 回归，全量 189 passed；**部署态验收 ✅（2026-11-30 compose 演练实测）**：
+  - CSP：浏览器实测零违规——首验发现 `font-src` 漏放 `data:`（前端内联 woff2 被拦），已修 Caddyfile（font-src 加 data:）并热重载复验通过；mermaid/KaTeX 的真实渲染待用户在云端账号配置 API Key 后自测一条消息（静态资产加载已零违规）
+  - XFF/限流：`/proc/1/cmdline` 确认 `--proxy-headers --forwarded-allow-ips=*` 生效；uvicorn 访问日志 client=172.18.0.1（宿主经 XFF 传入，端口填 0 为处理标志）≠ caddy 容器 IP 172.18.0.4 → XFF 被采用、旧"全平台共享 caddy 桶"已修；伪造 `X-Forwarded-For: 8.8.4.4` 被从右往左可信链校验正确忽略（防伪造语义 ✓）；限流阈值精确 120/min、60s 滑窗恢复 ✓。多公网用户分桶机制由此证明（单机 NAT 抹平源差异，无法直接演示两桶，标注为推理结论）
 
 **P1（v1.0 内完成）**：#6 #7 #8 #9 + #14 + #12
 **P2（记录/择机）**：#10 #11 #13 #15 #16 #17
