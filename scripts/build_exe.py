@@ -8,7 +8,7 @@
     - 前端已构建（frontend/dist 存在；否则先 cd frontend && npm install && npm run build）
 
 产物:
-    - dist/AgentPlatform.exe   单文件、免安装、双击即用
+    - dist/Proteus.exe         单文件、免安装、双击即用
     - build/                   中间产物（已 gitignore，可删）
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = ROOT / "AgentPlatform.spec"
+SPEC = ROOT / "Proteus.spec"
 FRONTEND_DIST = ROOT / "frontend" / "dist"
 
 

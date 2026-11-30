@@ -43,7 +43,7 @@ class SMTPProvider:
             raise RuntimeError("发件人地址必须与授权账号一致（QQ/163/126 会拒收其它发件人）")
         message = MIMEText(text, "plain", "utf-8")
         message["Subject"] = Header(subject, "utf-8")
-        message["From"] = formataddr((str(Header("Agent Platform", "utf-8")), self.sender))
+        message["From"] = formataddr((str(Header("Proteus", "utf-8")), self.sender))
         message["To"] = to
         # SSL 直连（465）：QQ/163 的标准端口；STARTTLS 场景未来再加分支
         with smtplib.SMTP_SSL(self.host, self.port, timeout=15) as client:

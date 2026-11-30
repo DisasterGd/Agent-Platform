@@ -1,6 +1,6 @@
 # 打包 exe 并发布到 GitHub（v0.9）
 
-本文教你如何把 Agent Platform 打包成**单文件 exe**，并发布到 GitHub Release 供任何人下载、双击即用。
+本文教你如何把 Proteus 打包成**单文件 exe**，并发布到 GitHub Release 供任何人下载、双击即用。
 
 ## 0. 前置
 
@@ -16,11 +16,11 @@
 .\.venv\Scripts\python.exe scripts\build_exe.py
 ```
 
-产物：`dist/AgentPlatform.exe`（单文件，几十 MB）。`build/` 是中间产物，已 gitignore。
+产物：`dist/Proteus.exe`（单文件，几十 MB）。`build/` 是中间产物，已 gitignore。
 
 ## 2. 本地自测（模拟用户）
 
-1. 把 `dist/AgentPlatform.exe` 复制到一个**干净目录**（模拟新用户）。
+1. 把 `dist/Proteus.exe` 复制到一个**干净目录**（模拟新用户）。
 2. 双击运行：首次会在此目录生成 `.env` 并用记事本打开，填好数据库口令 / 可选的 `LLM_API_KEY` 后重新运行。
 3. 确认浏览器自动打开 `http://127.0.0.1:8000`，且能正常对话。
 4. 依赖 MySQL 已启动且已建库；若提示「数据库迁移失败」，先查 MySQL 与 `.env`。
@@ -44,14 +44,14 @@
 
 3. 打开仓库页面 → **Releases** → **Draft a new release**。
 4. 「Choose a tag」选 `v0.9.1`；标题填 `v0.9.1`；说明里贴本次更新点。
-5. **Attach binaries** 上传 `dist/AgentPlatform.exe`。
+5. **Attach binaries** 上传 `dist/Proteus.exe`。
 6. 点 **Publish release**。
 
 ## 4. 发布到 GitHub（gh CLI，更快）
 
 ```powershell
 gh auth login
-gh release create v0.9.1 dist/AgentPlatform.exe --title "v0.9.1" --notes "首个桌面双击启动版"
+gh release create v0.9.1 dist/Proteus.exe --title "v0.9.1" --notes "首个桌面双击启动版"
 ```
 
 ## 5. 注意事项

@@ -87,12 +87,12 @@ def request_code(db: Session, email: str, ip: str = "") -> None:
 
     provider = get_mail_provider(db)
     body = (
-        "你的 Agent Platform 登录验证码：\n\n"
+        "你的 Proteus 登录验证码：\n\n"
         f"{code}\n\n"
         f"{CODE_TTL_SECONDS // 60} 分钟内有效。若不是你本人操作，请忽略本邮件。"
     )
     try:
-        provider.send(email, "Agent Platform 登录验证码", body)
+        provider.send(email, "Proteus 登录验证码", body)
     except Exception:  # noqa: BLE001 — 发送失败不向响应泄露邮箱存在性，只记日志便于排障
         logging.getLogger("agent_platform.auth").exception("验证码邮件发送失败（to=%s）", email)
 

@@ -1,7 +1,7 @@
 @echo off
 setlocal
 REM ================================================================
-REM  Agent Platform one-click launcher (v0.9 desktop launcher)
+REM  Proteus one-click launcher (v0.9 desktop launcher)
 REM  Double-click this file to start the app.
 REM  ASCII-only messages to avoid codepage garbling; see README.
 REM ================================================================
@@ -40,7 +40,7 @@ if not exist "%ROOT%frontend\dist\index.html" (
     echo.
 )
 
-echo Starting Agent Platform ...
+echo Starting Proteus ...
 echo.
 "%PY%" "%ROOT%backend\run.py" %*
 echo.

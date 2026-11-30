@@ -121,9 +121,9 @@ export default function LoginView({ onSuccess }: { onSuccess: (me: MeInfo) => vo
     <div className="login-page">
       <div className="login-card">
         <div className="login-brand">
-          <span className="mark">A</span>
+          <span className="mark">P</span>
           <div className="brand-word">
-            <strong>Agent Platform</strong>
+            <strong>Proteus</strong>
             <span>登录后开始使用</span>
           </div>
         </div>

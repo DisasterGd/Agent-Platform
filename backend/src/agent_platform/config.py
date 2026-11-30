@@ -15,7 +15,7 @@ _ENV_FILE = _ROOT / ".env"
 
 
 class Settings(BaseSettings):
-    app_name: str = "Agent Platform"
+    app_name: str = "Proteus"
     app_env: str = "development"
     api_v1_prefix: str = "/api"
     frontend_origins: str = "http://127.0.0.1:5173,http://localhost:5173"

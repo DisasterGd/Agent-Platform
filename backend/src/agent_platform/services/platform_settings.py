@@ -119,8 +119,8 @@ def send_test_mail(db: Session, to: str) -> None:
     )
 
     provider = factory_resolve(db)  # 与全站同一个入口（测试/日志/monkeypatch 都只认 factory）
-    provider.send(to, "Agent Platform 测试邮件",
-                  "这是一封测试邮件：收到它说明邮件通道配置成功。\n\n—— Agent Platform")
+    provider.send(to, "Proteus 测试邮件",
+                  "这是一封测试邮件：收到它说明邮件通道配置成功。\n\n—— Proteus")
 
 
 # ---------- 搜索源 ----------

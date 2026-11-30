@@ -2,7 +2,7 @@
 
 三种用法，同一份代码：
 - 开发：PyCharm 直接运行本文件；或双击仓库根目录 start.bat。
-- 发布：PyInstaller 把本文件 + frontend/dist + migrations 打成单文件 AgentPlatform.exe，
+- 发布：PyInstaller 把本文件 + frontend/dist + migrations 打成单文件 Proteus.exe，
   双击即启动（首次运行自动补 .env，每次自动跑数据库迁移，自动开浏览器）。
 - 目标端口已被监听时只打开浏览器、不重复启动。
 """
@@ -137,7 +137,7 @@ def _port_in_use(host: str, port: int) -> bool:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Agent Platform 一键启动")
+    parser = argparse.ArgumentParser(description="Proteus 一键启动")
     parser.add_argument("--host", default=HOST)
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--no-browser", action="store_true", help="启动后不自动打开浏览器")
@@ -154,7 +154,7 @@ def main() -> None:
 
     print()
     print("=" * 58)
-    print("  Agent Platform")
+    print("  Proteus")
     if frontend_dist.is_dir():
         print(f"  前端页面：{url}")
     else:

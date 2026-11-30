@@ -159,7 +159,7 @@ def test_mail_endpoints_and_gate(client, monkeypatch: pytest.MonkeyPatch) -> Non
 
     monkeypatch.setattr(mail_factory, "get_mail_provider", lambda *a, **k: Fake())
     test = tc.post("/api/admin/settings/mail/test", json={"to": "owner@example.com"})
-    assert test.status_code == 200 and sent == [("owner@example.com", "Agent Platform 测试邮件")]
+    assert test.status_code == 200 and sent == [("owner@example.com", "Proteus 测试邮件")]
 
     # 非法邮箱 → 400
     assert tc.post("/api/admin/settings/mail/test", json={"to": "not-an-email"}).status_code == 400

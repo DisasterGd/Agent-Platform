@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller 打包配置：便携版单文件 AgentPlatform.exe（v0.9）
+# PyInstaller 打包配置：便携版单文件 Proteus.exe（v0.9）
 # 用法（仓库根目录）：.venv\Scripts\python.exe scripts\build_exe.py
 import os
 import sys
@@ -44,7 +44,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name="AgentPlatform",
+    name="Proteus",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
