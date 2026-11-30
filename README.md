@@ -2,7 +2,7 @@
 
 本地优先的智能 Agent 平台：单机免登录即用，也可切换为多用户云端服务。React + TypeScript + Vite 前端，
 FastAPI + MySQL（SQLAlchemy 2.x + Alembic）后端，SSE 流式输出；默认接入 DeepSeek（OpenAI 兼容接口），
-可自由组合任意兼容厂商。当前版本 **v0.9.9**，逐版本更迭见 [docs/version-history.md](docs/version-history.md)。
+可自由组合任意兼容厂商。当前版本 **v1.0.0**，逐版本更迭见 [docs/version-history.md](docs/version-history.md)。
 产品名 **Proteus**（v0.9.3 定名）；仓库 Agent-Platform 与包名 agent-platform 等代码层名称不变。
 
 ## 功能一览
@@ -139,9 +139,9 @@ docs/                        架构 / API / 数据库 / 部署 / 发布 / 设计
 | v0.5 | 知识库 | 支持文档上传、切块和检索 | ✅（v0.6.1 收尾切块与检索） |
 | v0.6 | 多模型管理 | 支持不同模型切换 | ✅（v0.6.2 向量检索 + 生图实测） |
 | v0.7 | 账号体系 | 注册、登录、权限管理 | ✅（v0.7.0 双模式 + 验证码登录 + 隔离 + 管理员） |
-| v0.8 | 云端部署 | 多用户在线服务 | 🚧 0.8.x 交付物完成，上线待 Docker 演练 + Cloudflare Tunnel |
+| v0.8 | 云端部署 | 多用户在线服务 | ✅ 0.8.x 交付物完成；compose 三件套演练 ✅（2026-11-30），公网暴露走 cloudflared Tunnel 随用随起 |
 | v0.9 | 桌面启动器 | Windows 双击启动与云端连接 | ✅ v0.9.0 双击启动 + 便携 exe |
-| v1.0 | 完整 Agent 平台 | 安全、稳定、可扩展 | |
+| v1.0 | 完整 Agent 平台 | 安全、稳定、可扩展 | ✅ **v1.0.0 正式发布（2026-11-30）**：安全加固 + 发行四件套 + UI 改造 + 演练验收 |
 
 版本只是开发里程碑，不意味着每个版本必须严格按编号发布；逐版本细节见
 [docs/version-history.md](docs/version-history.md)。
