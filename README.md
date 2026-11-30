@@ -2,7 +2,7 @@
 
 本地优先的智能 Agent 平台：单机免登录即用，也可切换为多用户云端服务。React + TypeScript + Vite 前端，
 FastAPI + MySQL（SQLAlchemy 2.x + Alembic）后端，SSE 流式输出；默认接入 DeepSeek（OpenAI 兼容接口），
-可自由组合任意兼容厂商。当前版本 **v0.9.5**，逐版本更迭见 [docs/version-history.md](docs/version-history.md)。
+可自由组合任意兼容厂商。当前版本 **v0.9.6**，逐版本更迭见 [docs/version-history.md](docs/version-history.md)。
 产品名 **Proteus**（v0.9.3 定名）；仓库 Agent-Platform 与包名 agent-platform 等代码层名称不变。
 
 ## 功能一览
@@ -30,7 +30,7 @@ FastAPI + MySQL（SQLAlchemy 2.x + Alembic）后端，SSE 流式输出；默认�
 
 ### 方式一：便携 exe（最简）
 
-双击 `dist\Proteus.exe`：首次运行弹出**图形配置向导**（自动检测 MySQL、一键建库、模型 Key 可跳过），点「启动」即用。自行打包步骤见
+双击 `dist\Proteus.exe`：首次运行弹出**图形配置向导**（自动检测 MySQL、一键建库、模型 Key 可跳过），点「启动」即用；或用安装包 `Proteus-Setup-<版本>.exe`（附开始菜单/桌面快捷方式与卸载器）。自行打包步骤见
 [docs/release-guide.md](docs/release-guide.md)。
 
 ### 方式二：双击启动器

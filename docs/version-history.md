@@ -1,13 +1,13 @@
 # 版本更迭史
 
 逐版本记录实际落地的功能与修复。版本只是开发里程碑，不意味着必须严格按编号发布；里程碑总表见
-[README「版本规划」](../README.md#版本规划)。当前版本 **v0.9.5**，新版本追加在文末。
+[README「版本规划」](../README.md#版本规划)。当前版本 **v0.9.6**，新版本追加在文末。
 
 - [v0.1 – v0.5](#v01基础聊天流式输出)：基础聊天 → 工具调用 → 任务规划执行 → 三级记忆 → 类型词典与资料库
 - [v0.6.x](#v06进阶模型配置角色化与多厂商组合)：角色化多厂商组合、知识库切块与 hybrid 检索、生图实测
 - [v0.7.x](#v070账号体系双模式--邮箱验证码登录--数据隔离--管理员)：账号双模式、本地项目伪编辑器三步
 - [v0.8.x](#v080配置界面化设置--平台页签部署者不再手编-env)：配置界面化、部署加固、Docker 三件套
-- [v0.9.x](#v090桌面双击启动器--便携-exe)：桌面启动器、便携 exe、渲染体验修复与文档重构、Proteus 定名与图标、首启图形配置向导
+- [v0.9.x](#v090桌面双击启动器--便携-exe)：桌面启动器、便携 exe、渲染体验修复与文档重构、Proteus 定名与图标、首启图形配置向导、Inno 安装包
 - [附录](#附录安装后验收清单)：安装后的 12 条验收清单
 
 ## v0.1（基础聊天、流式输出）
@@ -283,6 +283,12 @@
 - **`backend/setup_wizard.py` + `run.py --setup`**：.env 缺失时不再"复制模板 + 记事本手改"，弹出三步 tkinter 向导——① 数据库：自动探测 MySQL（在运行 → 只填一次 root 密码，自动建库并创建专用账号 `proteus_user`，随机密码由程序生成写入 .env，用户无需记忆；装了没启动 → 一键启动服务（弹 UAC）+ 轮询复检；没装 → `winget install Oracle.MySQL` 一行命令 + 复制按钮 + 官网链接 +「装好了重新检测」；高级方式可直接粘完整连接串）→ ② 模型 Key（可跳过，演示模式兜底，DeepSeek 申请链接直达）→ ③ 完成并启动
 - **安全边界**：root 密码只在内存中用于建库，绝不落盘、不写日志；专用账号同时创建 `@'localhost'` 与 `@'127.0.0.1'` 两条目（规避 skip_name_resolve 场景的账号匹配歧义）；写出 .env 后沿用 icacls 收紧权限；已有可用配置时 `ensure_env_file` 直接早退不弹窗
 - **接线**：`start.bat` 删除手工复制 .env 分支（向导接管）；PyInstaller hiddenimports 显式声明 setup_wizard、datas 附带 proteus.ico 作窗口图标；迁移失败提示追加 `--setup` 指引；`tests/test_setup_wizard.py` 覆盖纯函数（URL 构建/掩码/模板替换/预填解析）+ 四屏构建烟测
+
+## v0.9.6（Inno Setup 安装包）
+
+- **`installer/proteus.iss` + `scripts/build_installer.py`**：把同一个 `dist/Proteus.exe` 作为**唯一安装内容**打成 `Proteus-Setup-<版本>.exe`（版本号读自 pyproject.toml 经 `/DAPP_VERSION` 注入；收尾打印便携 exe 与安装包的 SHA256，可直接贴进 GitHub Release 说明）。**per-user 安装**到 `%LOCALAPPDATA%\Programs\Proteus`——全程无 UAC（未签名发行下最顺）；开始菜单/桌面快捷方式 + 卸载器（安装器图标与 exe 徽标都用 proteus.ico）；运行期数据（`.env` 与 `data/`）按既有逻辑落 exe 旁 = 安装目录内，**卸载默认保留**用户数据（完成时提示，静默卸载不弹框）
+- **安装向导中文化（自写覆盖）**：Inno Setup 6 官方捆绑语言无简体中文（6.7.3 实测），官方仓库的非官方翻译目录也已移除中文、第三方翻译来源不可信——`installer/ChineseOverride.isl` 为**自写部分覆盖**：只翻译用户可见消息（安装/许可/位置/任务/就绪/完成/卸载全流程 + 字体配置），键名逐一对照本机 `Default.isl` 核对（含 `{cm:}` 三条必须在 `[CustomMessages]` 节的坑），未覆盖项自动回退英文；文件 UTF-8 带 BOM（Inno Unicode 版要求）
+- **发布文档**：release-guide 增补"打包安装器"章节（§2）与 SHA256 校验说明，gh 发布示例改为双发布物（便携 exe + 安装包）
 
 ## 附录：安装后验收清单
 
