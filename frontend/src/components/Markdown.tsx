@@ -65,25 +65,45 @@ const CodeBlock = memo(function CodeBlock({ language, code }: { language: string
   const [copied, setCopied] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const preRef = useRef<HTMLPreElement>(null);
+  // v0.9.7 回声抑制：双向同步（pre.scrollLeft ↔ bar.scrollLeft）不再裸写。
+  // 之前拖拽抖动的根因：拖 bar → onScroll 写 pre → pre 的 scroll 事件又写回 bar，
+  // 而浏览器正按指针位置拖动原生滑块，程序化写回会移动滑块，下一帧拖拽增量
+  // 相对新位置计算 → 来回打架。现改为「写入方置回声标志，回声事件消费掉即忽略」，
+  // 拖拽期间 bar 永不被程序写回；仅当值真的变化才写（否则无事件、标志会悬空误吞）。
+  const preEchoRef = useRef(false);
+  const barEchoRef = useRef(false);
   const [hbarWidth, setHbarWidth] = useState(0);
+
+  const setScroll = (el: HTMLElement, value: number, echo: React.MutableRefObject<boolean>) => {
+    if (Math.abs(el.scrollLeft - value) > 0.5) {
+      echo.current = true;
+      el.scrollLeft = value;
+    }
+  };
 
   useEffect(() => {
     const body = bodyRef.current;
     const pre = body?.querySelector("pre");
     if (!body || !pre) return;
+    preRef.current = pre;
     const measure = () => {
       if (pre.scrollWidth - pre.clientWidth > 1) {
         setHbarWidth(pre.scrollWidth);
         const bar = barRef.current;
-        if (bar) bar.scrollLeft = pre.scrollLeft;
+        if (bar) setScroll(bar, pre.scrollLeft, barEchoRef);
       } else {
         setHbarWidth(0);
       }
     };
     measure();
     const onPreScroll = () => {
+      if (preEchoRef.current) {
+        preEchoRef.current = false; // bar→pre 写入的回声，吞掉
+        return;
+      }
       const bar = barRef.current;
-      if (bar) bar.scrollLeft = pre.scrollLeft;
+      if (bar) setScroll(bar, pre.scrollLeft, barEchoRef);
     };
     pre.addEventListener("scroll", onPreScroll);
     const ro = new ResizeObserver(measure);
@@ -128,8 +148,12 @@ const CodeBlock = memo(function CodeBlock({ language, code }: { language: string
             className="codeblock-hbar"
             ref={barRef}
             onScroll={(e) => {
-              const pre = bodyRef.current?.querySelector("pre");
-              if (pre) pre.scrollLeft = e.currentTarget.scrollLeft;
+              if (barEchoRef.current) {
+                barEchoRef.current = false; // pre→bar 写入的回声，吞掉
+                return;
+              }
+              const pre = preRef.current;
+              if (pre) setScroll(pre, e.currentTarget.scrollLeft, preEchoRef);
             }}
           >
             <div style={{ width: hbarWidth, height: 1 }} />

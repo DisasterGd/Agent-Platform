@@ -56,7 +56,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title=settings.app_name, version="0.9.6", lifespan=lifespan)
+app = FastAPI(title=settings.app_name, version="0.9.7", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
