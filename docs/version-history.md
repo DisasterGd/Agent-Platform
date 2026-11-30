@@ -1,13 +1,13 @@
 # 版本更迭史
 
 逐版本记录实际落地的功能与修复。版本只是开发里程碑，不意味着必须严格按编号发布；里程碑总表见
-[README「版本规划」](../README.md#版本规划)。当前版本 **v0.9.7**，新版本追加在文末。
+[README「版本规划」](../README.md#版本规划)。当前版本 **v0.9.8**，新版本追加在文末。
 
 - [v0.1 – v0.5](#v01基础聊天流式输出)：基础聊天 → 工具调用 → 任务规划执行 → 三级记忆 → 类型词典与资料库
 - [v0.6.x](#v06进阶模型配置角色化与多厂商组合)：角色化多厂商组合、知识库切块与 hybrid 检索、生图实测
 - [v0.7.x](#v070账号体系双模式--邮箱验证码登录--数据隔离--管理员)：账号双模式、本地项目伪编辑器三步
 - [v0.8.x](#v080配置界面化设置--平台页签部署者不再手编-env)：配置界面化、部署加固、Docker 三件套
-- [v0.9.x](#v090桌面双击启动器--便携-exe)：桌面启动器、便携 exe、渲染体验修复与文档重构、Proteus 定名与图标、首启图形配置向导、Inno 安装包、抖动修复与安全审计
+- [v0.9.x](#v090桌面双击启动器--便携-exe)：桌面启动器、便携 exe、渲染体验修复与文档重构、Proteus 定名与图标、首启图形配置向导、Inno 安装包、抖动修复与安全审计、安全加固 P0
 - [附录](#附录安装后验收清单)：安装后的 12 条验收清单
 
 ## v0.1（基础聊天、流式输出）
@@ -294,6 +294,15 @@
 
 - **代码块横向滚动拖拽抖动修复**（`frontend/src/components/Markdown.tsx`）：根因是 hbar↔pre 双向同步**无回声抑制**——拖动 sticky 滚动条时 `onScroll` 写 `pre.scrollLeft`，pre 的 scroll 事件又把值写回 `bar.scrollLeft`，而浏览器正按指针位置拖动原生滑块，程序化写回会移动滑块，下一帧拖拽增量相对新位置计算，来回打架。改为「写入方置回声标志、回声事件吞掉」+ 仅当值真的变化才写入（防标志悬空误吞下一次真实事件）；拖拽期间滚动条本体永不被程序写回
 - **`docs/security-audit.md` 安全审计报告入库**：后端路由/Agent 工具/前端渲染链/Docker 与 Caddy 部署白盒审计（critical/high 条目逐行人工复核）——1 critical（上传/下载链路 HTML/SVG `?inline` 同源存储型 XSS）+ 2 high（`fetch_url` SSRF 无内网防护、`/settings/discover-models` 借服务器出网探测）+ 9 项 medium/low；报告含 P0/P1/P2 加固路线与逐条验收方法，作为 v1.0 发布阻塞项的执行依据
+
+## v0.9.8（安全加固 P0——审计五条阻塞项）
+
+- **inline XSS（审计 CRITICAL #1）**：`/api/files` 下载路由 MIME 改以落盘真名（stored_name，不可变）为准，可被重命名的显示名只决定下载文件名；`?inline=true` 仅对白名单类型放行（位图/音视频/纯文本/PDF/Markdown/CSV，新增 `filetypes.inline_safe_media_type`），HTML/SVG/XML 等同源可执行类型一律强制 attachment；全站中间件补 `X-Content-Type-Options: nosniff` + `X-Frame-Options: DENY` + `Referrer-Policy`
+- **fetch_url SSRF（审计 HIGH #2）**：新增 `infrastructure/netguard.assert_public_http_url`（仅 http/https；DNS 解析后逐 IP 拒绝环回/私网/链路本地/保留段/多播），工具改为 `follow_redirects=False` 逐跳校验（≤5 跳、重定向目标重过检查），DNS 解析放 `asyncio.to_thread` 不卡事件循环
+- **discover-models 出网探测（审计 HIGH #3）**：cloud 模式下 base_url 必须为 HTTPS 公网地址（local 保持宽松——单机直连 localhost 的 ollama/LM Studio 是合法需求）；`_error_brief` 不再回显响应体原文，仅取结构化 error.message、否则只给状态码
+- **Caddy 安全头（审计 MEDIUM #4）**：Caddyfile 注入 nosniff / frame-ancestors 'none' / Referrer-Policy + 首轮宽松 CSP（脚本仅同源、样式内联放行 KaTeX/Mermaid、字体白名单 Google Fonts、图片放行 https 外链）
+- **proxy-headers（审计 MEDIUM #5）**：Dockerfile CMD 加 `--proxy-headers --forwarded-allow-ips='*'`——uvicorn 信任 caddy 的 X-Forwarded-For，限流与验证码频控恢复按真实客户端 IP 计数（此前全平台共享同一桶，每天 20 个验证码即可打挂登录）
+- **测试**：新增 `tests/test_netguard.py`（8 例、假 DNS 全离线：字面量与"公网域名解析到内网"两种绕过、元数据端点、非 http scheme、NXDOMAIN、IPv6 环回）；filetypes 白名单 17 项断言入 test_file_library；model_discovery 增"非 JSON 错误不回显原文"回归。全量 **189 passed**
 
 ## 附录：安装后验收清单
 

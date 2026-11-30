@@ -73,12 +73,13 @@
 
 ## 三、v1.0 安全加固路线（建议）
 
-**P0（发布阻塞，约 1-2 天工作量）**：
-- #1 inline 白名单 + stored_name MIME + nosniff
-- #2 fetch_url 私网防护
-- #3 discover-models cloud HTTPS-only + 脱敏
-- #4 Caddy 安全头块（nosniff + frame-ancestors 'none' + Referrer-Policy；CSP 首轮宽松：`default-src 'self'` + 白名单 fonts，后续收紧）
-- #5 `--proxy-headers`（一行 Dockerfile 改动，救活全部限流）
+**P0（发布阻塞，约 1-2 天工作量）**：✅ **已全部落地（v0.9.8，2026-11-30）**——
+- ✅ #1 inline 白名单（`filetypes.inline_safe_media_type`）+ stored_name MIME + nosniff（`apps/api/main.py` 全站中间件）
+- ✅ #2 fetch_url 私网防护（`infrastructure/netguard.py` + 逐跳校验）
+- ✅ #3 discover-models cloud HTTPS-only + `_error_brief` 脱敏
+- ✅ #4 Caddy 安全头块（nosniff + frame-ancestors 'none' + Referrer-Policy + 首轮宽松 CSP）
+- ✅ #5 `--proxy-headers`（一行 Dockerfile 改动，救活全部限流）
+- 验收测试：`tests/test_netguard.py`（8 例）+ filetypes 白名单断言 + `_error_brief` 回归，全量 189 passed；**部署态验收**（CSP 对 mermaid/KaTeX 的实际影响、XFF 频控）留待 compose 演练时按下方方法执行
 
 **P1（v1.0 内完成）**：#6 #7 #8 #9 + #14 + #12
 **P2（记录/择机）**：#10 #11 #13 #15 #16 #17
