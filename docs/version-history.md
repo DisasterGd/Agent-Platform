@@ -1,13 +1,13 @@
 # 版本更迭史
 
 逐版本记录实际落地的功能与修复。版本只是开发里程碑，不意味着必须严格按编号发布；里程碑总表见
-[README「版本规划」](../README.md#版本规划)。当前版本 **v0.9.3**，新版本追加在文末。
+[README「版本规划」](../README.md#版本规划)。当前版本 **v0.9.4**，新版本追加在文末。
 
 - [v0.1 – v0.5](#v01基础聊天流式输出)：基础聊天 → 工具调用 → 任务规划执行 → 三级记忆 → 类型词典与资料库
 - [v0.6.x](#v06进阶模型配置角色化与多厂商组合)：角色化多厂商组合、知识库切块与 hybrid 检索、生图实测
 - [v0.7.x](#v070账号体系双模式--邮箱验证码登录--数据隔离--管理员)：账号双模式、本地项目伪编辑器三步
 - [v0.8.x](#v080配置界面化设置--平台页签部署者不再手编-env)：配置界面化、部署加固、Docker 三件套
-- [v0.9.x](#v090桌面双击启动器--便携-exe)：桌面启动器、便携 exe、渲染体验修复与文档重构、Proteus 定名
+- [v0.9.x](#v090桌面双击启动器--便携-exe)：桌面启动器、便携 exe、渲染体验修复与文档重构、Proteus 定名与图标
 - [附录](#附录安装后验收清单)：安装后的 12 条验收清单
 
 ## v0.1（基础聊天、流式输出）
@@ -271,6 +271,12 @@
 - **用户可见层全面更名 Proteus**：便携 exe 更名 `Proteus.exe`（打包配置 `AgentPlatform.spec` → `Proteus.spec`）、浏览器标签页「Proteus 工作台」、登录页品牌区、`/docs` 标题（`APP_NAME`，config.py 默认值同步）与启动横幅、`start.bat` / `make_shortcut.bat`（桌面快捷方式更名「Proteus」）、README 与 `docs/release-guide.md`
 - **代码层名称不变**：仓库 Agent-Platform、Python 包 agent-platform / agent_platform、会话 cookie `ap_session`
 - 图标（web favicon + 桌面 `.ico`）待用户提供 SVG 后另版落地；首启配置向导与 Inno Setup 安装器按发行路线随后跟进
+
+## v0.9.4（图标全套）
+
+- **图标管线 `scripts/build_icons.py`**：以 `assets/brand/proteus.svg`（用户设计原件，含 C2PA 溯源元数据，原样保留）中的 320×320 底托为唯一源，resvg 光栅化 + Pillow 组帧。产出 web 三件——`frontend/public/favicon.svg`（裁切平移到 320×320、去元数据）+ `favicon-32.png` 兜底 + `apple-touch-icon.png`（180px）——与 Windows 全档 `assets/brand/proteus.ico`（16–256 共 7 帧；16/24 档用去波浪轨道、放大卫星节点的精简版保可读性）；`--variant default|circle|light` 一键换桌面容器，依赖进 dev extras（resvg-py、pillow）
+- **桌面变体选型 `circle`（圆形底托）**：GitHub ↔ GitHub Desktop 式家族关系——图形不变、容器换装，任务栏里区分网页与桌面入口；web 标签页保持原设计圆角方
+- **接线**：`index.html` 弃内嵌占位 SVG 改用 favicon.svg + PNG 兜底 + apple-touch-icon；`Proteus.spec` 注入 `icon=`（便携 exe 自带图标）；`make_shortcut.bat` 桌面快捷方式 IconLocation 指向 `proteus.ico`
 
 ## 附录：安装后验收清单
 
