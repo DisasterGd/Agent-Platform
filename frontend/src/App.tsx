@@ -850,7 +850,6 @@ function Workbench({ me }: { me: MeInfo }) {
   // 消息增减/切换会话后重算“回到底部”显隐（流式增长时若已离底应保持显示）
   useEffect(() => { updateJumpBottom(); }, [turns.length, activeId, mode, updateJumpBottom]);
   const questions = turns.filter(t => t.role === "user" && t.items[t.items.length - 1].content.trim());
-  const activeConv = conversations.find(c => c.id === activeId);
   const lastUserTurn = [...turns].reverse().find(t => t.role === "user");
   const activeProjectName = listFilter?.kind === "project"
     ? projects.find(p => p.id === listFilter.id)?.name ?? null
@@ -892,11 +891,9 @@ function Workbench({ me }: { me: MeInfo }) {
             <button type="button" role="tab" aria-selected={mode === "task"}
               className={mode === "task" ? "on" : ""} onClick={() => setMode("task")}>任务</button>
           </div>
-          <div className="topbar-title">{mode === "task" ? "任务中心" : activeConv?.title ?? "主界面"}</div>
         </div>
         <div className="topbar-meta">
           <span className="meta-item" data-tip="当前生效的模型配置（设置页可改）">模型 <b>{modelNote}</b></span>
-          <span className="meta-item" data-tip="版本号来自 package.json，构建时注入（v0.8.2 起）">v{__APP_VERSION__}</span>
           <span className="meta-item"><span className="led" />就绪</span>
           <button className="settings-btn" onClick={() => setSettingsOpen(true)}>设置</button>
         </div>
@@ -929,10 +926,19 @@ function Workbench({ me }: { me: MeInfo }) {
                 代码与配置（按文件名与后缀原样写出）、以及把整套文件<b>打包成 zip</b> 下载。<br />
                 需要多步骤的工作时，点顶栏的<b>任务</b>切到任务界面，把目标拆成计划、审阅后逐步执行。
                 它还会随着交流逐渐<b>记住你的偏好</b>——在“设置 → 记忆”中随时查看与管理。</p>
-                <div className="panel">
-                  <div className="panel-cell"><span>模型</span><b>{modelNote}</b></div>
-                  <div className="panel-cell"><span>工具</span><b>搜索 · 文档 · 代码 · 压缩包 · 记忆</b></div>
-                  <div className="panel-cell"><span>资料</span><b>侧边栏「资料库」统一查看</b></div>
+                <div className="starter-chips">
+                  {[
+                    "帮我查一下今天的热点新闻，整理成要点",
+                    "写一份周报并导出成 Word 文档",
+                    "把这段 Python 代码改写成 TypeScript",
+                    "画一张示意图：微服务架构下的消息队列",
+                    "把这几份资料打包成 zip 并附上说明",
+                  ].map(s => (
+                    <button key={s} type="button" className="starter-chip"
+                      onClick={() => { setInput(s); }}>
+                      {s}
+                    </button>
+                  ))}
                 </div>
               </div>
             : <div className="messages">{turns.map((t, ti) => {
