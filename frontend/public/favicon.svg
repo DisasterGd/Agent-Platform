@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+  <title>Proteus</title>
+  <rect width="320" height="320" rx="72" fill="#1E2A5E"/>
+  <circle cx="160" cy="160" r="85" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="4 6"/>
+  <line x1="160" y1="126" x2="160" y2="91" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+  <line x1="189.4" y1="177" x2="219.7" y2="194.5" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+  <line x1="130.6" y1="177" x2="100.3" y2="194.5" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="160" cy="160" r="34" fill="#FFFFFF"/>
+  <circle cx="160" cy="160" r="13" fill="#1E2A5E"/>
+  <circle cx="160" cy="75" r="16" fill="#2DD4BF"/>
+  <rect x="219.6" y="188.5" width="28" height="28" rx="6" fill="#FBBF24"/>
+  <path d="M86.4 187 L101 213 L71.8 213 Z" fill="#FB7185" stroke="#FB7185" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M70 282 Q100 264 130 282 T190 282 T250 282" fill="none" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round" stroke-opacity="0.85"/>
+</svg>

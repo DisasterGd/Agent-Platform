@@ -8,7 +8,7 @@ REM ================================================================
 set "ROOT=%~dp0"
 set "TARGET=%ROOT%start.bat"
 
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=[Environment]::GetFolderPath('Desktop'); $w=New-Object -ComObject WScript.Shell; $s=$w.CreateShortcut((Join-Path $d 'Proteus.lnk')); $s.TargetPath='%TARGET%'; $s.WorkingDirectory='%ROOT%'; $s.Description='Proteus one-click launcher'; $s.Save()"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=[Environment]::GetFolderPath('Desktop'); $w=New-Object -ComObject WScript.Shell; $s=$w.CreateShortcut((Join-Path $d 'Proteus.lnk')); $s.TargetPath='%TARGET%'; $s.WorkingDirectory='%ROOT%'; $s.IconLocation='%ROOT%assets\brand\proteus.ico'; $s.Description='Proteus one-click launcher'; $s.Save()"
 
 if errorlevel 1 (
     echo [ERROR] Failed to create the desktop shortcut.

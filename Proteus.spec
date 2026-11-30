@@ -45,6 +45,7 @@ exe = EXE(
     a.datas,
     [],
     name="Proteus",
+    icon=os.path.join(ROOT, "assets", "brand", "proteus.ico"),  # v0.9.4：exe 自带图标（circle 圆形底托变体）
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
